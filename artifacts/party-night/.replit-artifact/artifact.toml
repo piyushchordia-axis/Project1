@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Party Night"
+description = "Party games for get-togethers in India: 25 games, offline Expo Go play, a saved roster and nightly leaderboard, English/Hindi/Hinglish, real local Cloudflare guest rooms, and clearly labelled development account and lifetime-unlock mocks."
+version = "1.0.0"
+id = "artifacts/party-night"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 22451
+
+[services.development]
+run = "pnpm --filter @workspace/party-night run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/party-night", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/party-night", "run", "serve" ]
+
+[services.env]
+PORT = "22451"
+BASE_PATH = "/"

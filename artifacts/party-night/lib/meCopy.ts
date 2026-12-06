@@ -1,0 +1,62 @@
+import { pickCopy } from '@/lib/tx';
+
+/** Own-profile copy. Regional languages use machine text (needs native review). */
+const en = {
+  title: 'My profile',
+  totals: 'Private to you. Only stats from the player you pick below are added.',
+  games: 'games', wins: 'wins', points: 'points',
+  none: 'No profile saved yet.',
+  loadFailed: 'Could not load your profile.',
+  retry: 'Retry',
+  whoTitle: 'This is me',
+  whoBody: 'Pick yourself from tonight’s players. Only that player’s pass-and-play and room results are added to your profile, once each. Names are never matched automatically.',
+  chosen: 'Linked player',
+  change: 'Tap another player to change.',
+  addMe: 'Add my saved name and avatar to the party',
+  emptyRoster: 'No players on this phone yet.',
+  blockedGame: 'Finish or end the current game or scorer before choosing.',
+  blockedKids: 'Choosing is off while Kids party is on.',
+  devViewers: 'Open connected bot viewers',
+  devViewersSub: 'Opens the guest developer page in the browser.',
+  devOpenFailed: 'Could not open the page.',
+};
+type MeCopy = typeof en;
+const hi: MeCopy = {
+  title: 'मेरी प्रोफ़ाइल',
+  totals: 'सिर्फ़ आपके लिए निजी। नीचे चुने गए खिलाड़ी के ही आँकड़े जुड़ते हैं।',
+  games: 'गेम', wins: 'जीत', points: 'अंक',
+  none: 'अभी कोई प्रोफ़ाइल सेव नहीं है।',
+  loadFailed: 'आपकी प्रोफ़ाइल लोड नहीं हुई।',
+  retry: 'फिर कोशिश करें',
+  whoTitle: 'यह मैं हूँ',
+  whoBody: 'आज रात के खिलाड़ियों में से खुद को चुनें। सिर्फ़ उसी खिलाड़ी के पास-एंड-प्ले और रूम नतीजे आपकी प्रोफ़ाइल में एक-एक बार जुड़ेंगे। नाम कभी अपने-आप नहीं मिलाए जाते।',
+  chosen: 'जुड़ा हुआ खिलाड़ी',
+  change: 'बदलने के लिए दूसरे खिलाड़ी पर टैप करें।',
+  addMe: 'मेरा सेव नाम और अवतार पार्टी में जोड़ें',
+  emptyRoster: 'इस फ़ोन पर अभी कोई खिलाड़ी नहीं है।',
+  blockedGame: 'चुनने से पहले चल रहा गेम या स्कोरर पूरा करें या खत्म करें।',
+  blockedKids: 'बच्चों की पार्टी चालू होने पर चुनना बंद है।',
+  devViewers: 'जुड़े बॉट व्यूअर खोलें',
+  devViewersSub: 'ब्राउज़र में गेस्ट डेवलपर पेज खोलता है।',
+  devOpenFailed: 'पेज नहीं खुला।',
+};
+const hinglish: MeCopy = {
+  title: 'Meri profile',
+  totals: 'Sirf aapke liye private. Neeche chune player ke hi stats judte hain.',
+  games: 'games', wins: 'wins', points: 'points',
+  none: 'Abhi koi profile save nahi hai.',
+  loadFailed: 'Profile load nahi hui.',
+  retry: 'Retry',
+  whoTitle: 'Yeh main hoon',
+  whoBody: 'Aaj raat ke players mein se khud ko chuno. Sirf usi player ke pass-and-play aur room results profile mein ek-ek baar judenge. Naam kabhi apne aap match nahi hote.',
+  chosen: 'Linked player',
+  change: 'Badalne ke liye doosre player pe tap karo.',
+  addMe: 'Mera saved naam aur avatar party mein add karo',
+  emptyRoster: 'Is phone pe abhi koi player nahi hai.',
+  blockedGame: 'Chunne se pehle chal raha game ya scorer poora ya khatam karo.',
+  blockedKids: 'Kids party on hone pe chunna band hai.',
+  devViewers: 'Connected bot viewers kholo',
+  devViewersSub: 'Browser mein guest developer page kholta hai.',
+  devOpenFailed: 'Page nahi khula.',
+};
+export const meCopy = (lang: string): MeCopy => pickCopy({ en, hi, hinglish }, lang);

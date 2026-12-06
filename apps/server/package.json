@@ -1,0 +1,24 @@
+{
+  "name": "@party-night/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0 --port ${PORT:-8787}",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@party-night/content": "workspace:*",
+    "@party-night/engine": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "hono": "^4.12.8",
+    "jose": "^6.2.19"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "~5.9.3",
+    "wrangler": "latest"
+  }
+}

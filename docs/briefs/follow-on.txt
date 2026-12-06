@@ -1,0 +1,69 @@
+# Build brief 2: Party Night, games and features after launch
+
+This continues the existing Party Night project. Read the current code first: the engine contract, pack schema, room protocol and design tokens. Extend what is there. Do not rebuild or restyle anything that already works. If anything in this brief conflicts with what is built, stop and tell me before changing it. Then build Milestone 6 only and stop. I will tell you when to continue.
+
+## 1. Rules that still apply
+- The mobile app must run in Expo Go: Expo SDK modules and pure JavaScript only. Anything that needs a custom native build gets an interface, a working mock and a task in HANDOFF.md.
+- The backend stays on Cloudflare (Worker, Durable Objects, R2, KV) with Neon Postgres. Do not use this workspace's built-in server, database, auth or storage for app features.
+- Games are pure modules in packages/engine with createState, reduce, viewFor and result, a seeded random generator, and tests proving that viewFor leaks no secrets.
+- Points only. No currency symbols, stakes, deposits, payouts or payment links anywhere, including the new scorers and draws.
+- Use only the names in this brief. No trademarked game names, song lyrics, copyrighted music or existing characters.
+- Every new game is free for everyone. Anything gated is gated through KV settings, never hard-coded.
+- Everything new comes in English, Hindi and Hinglish, each written natively, with at least 25 items per language for each new game.
+- Keep the Night Out look. Reuse the tokens and components, give each new game one accent colour, and hold 60 fps on low-end Android.
+- Typed text in rooms: the host can remove an answer or a player, and at family level abusive words are masked.
+- If something is not covered, choose the simplest option and list it under 'Decisions I made'.
+
+## 2. New games (8)
+1. Jhootha Jawab (room, 3 to 12 players). An odd trivia question appears. Each player types a believable fake answer. The server mixes the fakes with the true answer and everyone picks one. 1000 points for picking the truth, 500 for each player you fool. Merge duplicate fakes. If someone types the true answer, ask them for another. Tag every question in the pack as 'needs fact check'.
+2. Punchline (room, 3 to 12). A silly prompt appears. Everyone writes an answer. Answers are shown anonymously and the room votes. Points per vote, double points in the final round. Nobody can vote for their own answer.
+3. Nakli Artist (pass and room, 4 to 10). Everyone sees the secret word except one player, who sees only the category. Players take turns adding one stroke each to a shared drawing, for two rounds. Then everyone votes for the fake. A caught fake can still win by guessing the word.
+4. Ulta Pulta (room, 4 to 10). Each player gets a prompt and draws it. The drawing goes to the next player, who describes it. The description goes to the next player, who draws it, and so on for up to 6 steps. At the end, reveal each chain step by step. No scores, just a vote for the favourite chain. Keep drawings in room memory only until the reveal ends, then delete them.
+5. Kitna Jaante Ho? (room, 3 or more). The host picks the star: one person or a couple. The star answers questions privately. Everyone else guesses what the star answered, with points for each match. For a couple, questions are 'Who is more likely to...' with the two names as options. Packs: birthday, couple, bride and groom, best friends, family.
+6. Hand Cricket (room for 2 players or 2 teams, plus solo against the phone). Batter and bowler each secretly pick 1 to 6 within 3 seconds. Different numbers: the batter scores their number. Same number: out. Then swap innings and chase the target. Team mode has a batting order and wickets equal to team size. Offer a quick knockout bracket for the whole party.
+7. Ek Minute (pass, 2 or more). A deck of one-minute challenges using household items, such as stacking coins or moving bindis with a straw. Each card lists what you need. Dramatic 60-second timer, then enter each player's count and rank them. Filter cards by the items available. Safe challenges only: nothing with fire, sharp objects, speed-eating or alcohol.
+8. Gunguna (pass, teams). The card shows a song title and its film. The player hums or whistles it without words and the team guesses. Buttons: got it, pass. Titles only, no lyrics and no audio.
+
+## 3. New tools (6)
+- Judgement (Kachuful) scorer. Rounds with a set number of cards and trump rotating through spades, diamonds, clubs and hearts. Enter bids, then tricks won. Default scoring is 10 plus the bid for an exact hit and 0 otherwise, and the rule is editable. Optional rule: the last bidder cannot make total bids equal the cards dealt.
+- Rummy scorer. Points per round, lowest total wins. Pool 101, Pool 201 and fixed-deals modes, with editable drop and maximum-count values and automatic elimination. Never a value per point.
+- Gully cricket scorer. Two teams from the player list, with overs and players per side editable. Ball-by-ball entry: 0 to 6, wide, no-ball, wicket, with undo. Toggles for common street rules such as the last batter playing alone. Shows the target, runs required and a simple scorecard.
+- Secret Santa draw. Works in room mode or pass-and-play. Supports exclusions, such as couples not drawing each other, and an optional wish-list hint per person. Each person sees only their own match, and the organiser cannot see the full list. Each person's private link keeps working for 45 days.
+- Lucky draw. Pick one or more winners from the player list, typed names or a number range. Drumroll animation, a no-repeats option and a history of draws.
+- Sound board. Large pads for drumroll, applause, buzzer, sad trombone, airhorn, suspense, ta-da and crickets. Use royalty-free or generated placeholder clips and list the final audio needed in HANDOFF.md.
+
+## 4. New features (7)
+- TV mode. A page in guest-web at /tv/CODE that shows the 'table' view on a TV or laptop: the join QR code and player list in the lobby, then timers, reveals, votes and the scoreboard at big-screen size. It never shows secrets. The host app offers the link and code under 'Show on TV'.
+- Recap card. Engines emit simple stat events: wins, votes received, fastest answers, successful bluffs. At the end of the night, work out awards such as 'Best liar', 'Most suspicious', 'Quiz champ', 'Charades star' and 'Party MVP'. Render a recap image in 9:16 and 1:1 with first names and emojis only, the app name in the footer and a slot for a download link. Use an image capture method that works in Expo Go, and the system share sheet. An optional group photo can be the background and stays on the device.
+- 'What should we play?'. Add duration, energy, minimum age, phones needed and internet needed to each game's meta. Ask four quick questions: who is here (kids, elders), the mood (chill, loud, brainy), time available, and one phone or everyone's phones. Suggest a lineup of 3 to 5 games with total minutes. One tap starts the lineup, and games run back to back into the leaderboard. Rule-based, no AI.
+- Saved groups. Named groups such as 'College gang' or 'Family' with their players. All-time stats per group: nights played, wins by game, trophies, streaks, head-to-head and a Hall of Fame screen. Stored on the device and synced to the account when logged in. Deleting the account erases them.
+- Custom packs. An in-app editor for word and prompt games: name, game, language, level and items, with validation. Stored on the device and synced when logged in. Share by private link and QR code: the link has an unguessable id and opens a plain-text preview with an 'Add to my packs' button. No public directory and no search. Shared packs are size-limited, treated as plain text, and carry a 'Report' button that hides the link until I review it. Limits are KV settings, defaulting to 2 custom packs for free users and unlimited with premium.
+- Occasion modes. Presets that set an accent theme, a suggested lineup and content filters. Birthday: name the birthday person, put a crown on their chip and queue Kitna Jaante Ho? about them. Sangeet: bride's side against groom's side, plus the couple quiz. Kitty party: Tambola, Ek Minute and the lucky draw. Office: icebreakers, family level only, teams. Kids: kid-safe packs only, big buttons, movement games first.
+- Regional languages. Add Marathi, Gujarati, Tamil, Telugu and Bengali for the app text and for starter packs of Imposter, Dumb Charades, Sar Pe Phone, Mat Bolna!, Truth or Dare and Never Have I Ever. Load a matching display font and body font for each script only when that language is chosen. Tag every regional pack as 'needs native review' and give me the list.
+
+## 5. Bigger bets (3)
+- Mystery kits. A new story engine. A kit has a setting, 6 to 10 characters with private briefings, three rounds of clues released on a timer, a final accusation vote and a scripted reveal. Each phone shows only its own character sheet, and TV mode shows the public clues. Write one complete sample kit in English at family level: a necklace goes missing at an Indian wedding. Document the kit format so writers can add more. The sample kit is free, and later kits are premium by default through KV.
+- AI-made packs. A Worker endpoint turns a short description, such as 'a pack about our college gang', into a pack for a chosen game, language and level. Put the model call behind a PackGenerator interface, with the provider and key read from Secrets and a mock when no key is set. Requires login and premium. Default cap of 10 packs per account per month, set in KV. Validate the output against the pack schema, allow family and friends levels only, run the abusive-word check, and let the user edit before saving. Generated packs then behave like custom packs.
+- Rooms without internet. Prepare for a mode where the host phone runs the room over its own hotspot. Add a RoomTransport interface with the existing Cloudflare connection as one implementation, and a RoomHost that runs the engine on the host phone, tested with an in-memory transport. The local network server itself needs a native module, so do not install it. Write the plan in HANDOFF.md: a local web server on the host phone serving the guest page, how guests connect, and the iOS and Android permissions needed.
+
+## 6. Backend additions
+- New tables: groups, group_members, group_stats, shared_packs, pack_reports, ai_generations, santa_draws.
+- New KV settings: custom pack limits, the AI monthly cap, and which kits and features are premium.
+- New analytics events: tv_opened, recap_shared, lineup_started, mode_selected, pack_created, pack_shared, pack_imported, ai_pack_generated, kit_started.
+
+## 7. Milestones: build one, then stop
+After each milestone, stop and tell me: what works, what is mocked, decisions you made, which secrets you need, content that needs human review, and how to test it on my phone.
+
+Milestone 6, sharing and three room games: TV mode, stat events, the recap card, Jhootha Jawab, Punchline and Kitna Jaante Ho?. Done when I can run a room with a laptop as the TV, play all three games and share a recap card to WhatsApp.
+
+Milestone 7, five more games: Nakli Artist, Ulta Pulta, Hand Cricket, Ek Minute and Gunguna.
+
+Milestone 8, tools and lineups: the three scorers, the Secret Santa draw, the lucky draw, the sound board and 'What should we play?'.
+
+Milestone 9, groups, custom packs and occasions: saved groups with all-time stats, custom packs with private-link sharing and reporting, and the five occasion modes.
+
+Milestone 10, regional languages: Marathi, Gujarati, Tamil, Telugu and Bengali.
+
+Milestone 11, bigger bets: the mystery engine and sample kit, AI-made packs with the cap, and the groundwork for rooms without internet.
+
+Start now with Milestone 6.

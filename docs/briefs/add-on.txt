@@ -1,0 +1,23 @@
+Add-on to the build brief. Apply these to what is already built and to all later milestones. Tell me which milestone each one lands in.
+
+1. Leaderboard points. Games score on different scales, so Tonight's Leaderboard uses its own scale: 10 points for 1st place, 6 for 2nd, 4 for 3rd, 1 for taking part. Ties share the higher value. Team games give each member the team's points. In-game scores stay as they are. Keep the values as editable constants. A night starts with the first game and ends on 'End night' or after 12 idle hours.
+
+2. One identity per person. When a room opens, guests pick their name from the party's player list or add themselves as new. Leaderboard points follow the same person across pass-and-play and room games.
+
+3. The host plays too. In room mode the host phone shows the host's own private player view plus host controls. The shared table view is a separate toggle, off by default in games with secrets.
+
+4. Interruptions. Autosave every pass-and-play game and offer 'Resume' on the hub. All timers run from end timestamps so they stay correct after a call or screen lock. Confirm before the back button exits a game. Game sounds play when the phone is on silent, and the in-app mute switch still works.
+
+5. Testing helpers, behind a developer menu. A 'Fill sample players' button, bot guests that join a room and take random legal actions, and a page that shows several guest views side by side.
+
+6. Project memory. Save the build brief and this add-on in /docs. Copy the ground rules into replit.md and keep it updated, so every new chat follows them.
+
+7. Small items. A settings screen: app language, content level (Family by default, Friends, Spicy behind the 18+ gate), sound, haptics, account. In rooms, the host can lock the room once play starts and remove a player, and joins are rate-limited.
+
+8. Optional guest login. Guests can add their mobile number, verified by OTP. It is never required and never blocks joining or playing.
+- Where: a quiet 'Save my profile' option in the guest menu, and one card on the results screen after a game or at the end of the night, saying 'Save your name and stats for next time'. Show the card at most once per night. Remember 'Not now'. Never show it during a game.
+- What guests get: their name, emoji and stats carry to future parties, and the same account works if they install the app later.
+- How: phone OTP on the guest page with Firebase web sign-in, behind the AuthProvider interface, using the DevAuth mock when Firebase is not configured. India numbers (+91) only by default. Rate-limit OTP requests per device and IP, with at most 3 resends.
+- Consent: before sending the OTP, show a short plain-language notice of what is stored and why, with a link to the privacy policy. Require an '18 or older' confirmation. Add a separate, unticked checkbox for 'Send me updates about new games'. Store each consent with a timestamp in a consents table.
+- Privacy: phone numbers are never shown to the host or other players. 'Delete my account' is available on the guest page too. Hide the login offer in Kids mode once that mode exists.
+- Analytics events: guest_login_offered, guest_login_completed, guest_login_dismissed.

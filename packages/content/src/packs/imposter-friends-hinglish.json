@@ -1,0 +1,30 @@
+{
+  "id":"imposter-friends-hinglish","gameId":"imposter","lang":"hinglish","tier":"free","level":"friends","version":1,
+  "items":[
+    {"id":"hg-r01","word":"Bunk maarna","hint":"Attendance ka jugaad kar lena","category":"Dosti"},
+    {"id":"hg-r02","word":"Goa ka plan","hint":"Iss baar sach mein chalenge","category":"Dosti"},
+    {"id":"hg-r03","word":"Baarati dance","hint":"Kisi ko steps aane zaroori nahi","category":"Dosti"},
+    {"id":"hg-r04","word":"Canteen ka udhaar","hint":"Bhaiya kal pakka de denge","category":"Dosti"},
+    {"id":"hg-r05","word":"Raat ki chai","hint":"Neend kal poori kar lenge","category":"Khaana"},
+    {"id":"hg-r06","word":"Roommate","hint":"Fridge mein mera dabba kisne khaya","category":"Dosti"},
+    {"id":"hg-r07","word":"College fest","hint":"Classes se zyada excitement yahan hai","category":"Dosti"},
+    {"id":"hg-r08","word":"Last minute padhai","hint":"Syllabus bhej jaldi","category":"Dosti"},
+    {"id":"hg-r09","word":"Group selfie","hint":"Sab frame mein aa jao yaar","category":"Dosti"},
+    {"id":"hg-r10","word":"Birthday surprise","hint":"Lights band karo, woh aa raha hai","category":"Dosti"},
+    {"id":"hg-r11","word":"Zindagi Na Milegi Dobara","hint":"Doston ki trip wali film","category":"Filmein"},
+    {"id":"hg-r12","word":"Dil Chahta Hai","hint":"Dosti aur travel wali film","category":"Filmein"},
+    {"id":"hg-r13","word":"Andaz Apna Apna","hint":"Purani comedy film ka naam","category":"Filmein"},
+    {"id":"hg-r14","word":"Hera Pheri","hint":"Confusion se bhari comedy film","category":"Filmein"},
+    {"id":"hg-r15","word":"Barfi!","hint":"Meetha sa naam, ek film ka title","category":"Filmein"},
+    {"id":"hg-r16","word":"Extra chutney","hint":"Bhaiya thodi aur please","category":"Khaana"},
+    {"id":"hg-r17","word":"Third umpire","hint":"Screen pe decision ka wait","category":"Cricket"},
+    {"id":"hg-r18","word":"Free hit","hint":"Ab toh zor se maaro","category":"Cricket"},
+    {"id":"hg-r19","word":"Match screening","hint":"Sabki nazar ek hi screen pe","category":"Cricket"},
+    {"id":"hg-r20","word":"Opening partnership","hint":"Shuru ke dono saath tik gaye","category":"Cricket"},
+    {"id":"hg-r21","word":"Lonavala","hint":"Weekend pe drive aur chikki","category":"Jagah"},
+    {"id":"hg-r22","word":"Rishikesh","hint":"River ke paas adventure ka plan","category":"Jagah"},
+    {"id":"hg-r23","word":"Delhi ki sardi","hint":"Sweater ke upar ek aur sweater","category":"Jagah"},
+    {"id":"hg-r24","word":"Anda bhurji","hint":"Late night thele ka favourite","category":"Khaana"},
+    {"id":"hg-r25","word":"Bun maska","hint":"Chai ke saath simple sa scene","category":"Khaana"}
+  ]
+}

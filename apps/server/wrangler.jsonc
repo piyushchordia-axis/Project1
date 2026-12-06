@@ -1,0 +1,12 @@
+{
+  "$schema":"node_modules/wrangler/config-schema.json",
+  "name":"party-night-rooms",
+  "main":"src/worker.ts",
+  "compatibility_date":"2026-12-01",
+  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"PartyRoom"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["PartyRoom"]}],
+  "kv_namespaces":[{"binding":"CONFIG","id":"local-config"}],
+  "r2_buckets":[{"binding":"PACKS","bucket_name":"party-night-packs"}],
+  "vars":{"DEV_AUTH":"true"},
+  "observability":{"enabled":false}
+}

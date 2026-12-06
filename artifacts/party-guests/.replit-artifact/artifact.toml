@@ -1,0 +1,34 @@
+kind = "web"
+previewPath = "/guest/"
+title = "Party Night Guests"
+description = "Phone-first Party Night browser guest client for joining a host room by code or QR, private roles, votes, live games and the shared nightly leaderboard. Uses the Party Night Cloudflare Worker rather than scaffolded services."
+version = "1.0.0"
+id = "artifacts/party-guests"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/guest/" ]
+localPort = 18993
+[services.development]
+run = "pnpm --filter @workspace/party-guests run dev"
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/party-guests", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/party-guests/dist/public"
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+[services.env]
+PORT = "18993"
+BASE_PATH = "/guest/"
+
+[[services]]
+name = "Cloudflare rooms"
+paths = [ "/api/rooms-api/", "/api/rooms-api/rooms/" ]
+localPort = 8787
+[services.development]
+run = "pnpm --filter @party-night/server run dev"
+[services.env]
+PORT = "8787"
+BASE_PATH = "/api/rooms-api/"

@@ -1,0 +1,734 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /rooms-api/phone/config:
+    get:
+      operationId: getPhoneAuthConfig
+      responses:
+        "200":
+          description: Explicit development mock or configured Firebase web settings
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PhoneAuthConfig"}
+  /rooms-api/phone/send:
+    post:
+      operationId: sendPhoneOtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhoneOtpInput"}
+      responses:
+        "200":
+          description: Rate-limited verification session
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PhoneOtpSession"}
+  /rooms-api/phone/verify:
+    post:
+      operationId: verifyPhoneOtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhoneVerifyInput"}
+      responses:
+        "200":
+          description: Private authenticated session, never in a redirect URL
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PhoneLogin"}
+  /rooms-api/phone/handoff:
+    post:
+      operationId: createPhoneHandoff
+      security: [{seatToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhoneHandoffInput"}
+      responses:
+        "200":
+          description: Bounded one-use exchange code
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PhoneHandoffCode"}
+  /rooms-api/phone/exchange:
+    post:
+      operationId: exchangePhoneHandoff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhoneExchangeInput"}
+      responses:
+        "200":
+          description: Verifier-bound native re-entry
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PhoneLogin"}
+  /rooms-api/profile:
+    post:
+      operationId: syncOwnProfile
+      security: [{seatToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/OwnProfileSyncInput"}
+      responses:
+        "200":
+          description: Own private profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GuestProfile"}
+    get:
+      operationId: getGuestProfile
+      security: [{seatToken: []}]
+      responses:
+        "200":
+          description: Own private name, emoji and statistics
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GuestProfile"}
+  /rooms-api/rooms/{code}/roster:
+    get:
+      operationId: getRoomRoster
+      tags: [rooms]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Public roster slots, never seat credentials or account identities
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RoomRoster"}
+  /rooms-api/rooms/{code}/tv-snapshot:
+    get:
+      operationId: getTvRoom
+      tags: [rooms]
+      security: []
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Read-only public projection, with no seat or secret fields
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyRoomSnapshot"}
+  /rooms-api/rooms/{code}/table-snapshot:
+    get:
+      operationId: getPublicRoom
+      tags: [rooms]
+      security: [{seatToken: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Secret-free table projection for HTTP fallback
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyRoomSnapshot"}
+  /rooms-api/account/development-purchase:
+    post:
+      operationId: simulateLifetimePurchase
+      tags: [accounts]
+      security: [{seatToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DevelopmentPurchaseInput"}
+      responses:
+        "200":
+          description: Development-only simulated unlock, never a store purchase
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyAccount"}
+  /rooms-api/rooms/{code}/premium:
+    post:
+      operationId: syncHostPremium
+      tags: [rooms]
+      security: [{seatToken: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/HostEntitlementInput"}
+      responses:
+        "200":
+          description: Host entitlement checked server-side and shared with the room
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ActionAccepted"}
+  /rooms-api/account:
+    get:
+      operationId: getPartyAccount
+      tags: [accounts]
+      security: [{seatToken: []}]
+      responses:
+        "200":
+          description: Optional account data, explicitly labelled development mocks
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyAccount"}
+    delete:
+      operationId: deletePartyAccount
+      tags: [accounts]
+      security: [{seatToken: []}]
+      responses:
+        "200":
+          description: Account data deleted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ActionAccepted"}
+  /rooms-api/account/parties:
+    post:
+      operationId: saveParty
+      tags: [accounts]
+      security: [{seatToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SavedPartyInput"}
+      responses:
+        "200":
+          description: Party saved
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ActionAccepted"}
+  /rooms-api/account/parties/{id}:
+    delete:
+      operationId: deleteSavedParty
+      tags: [accounts]
+      security: [{seatToken: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Saved party deleted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ActionAccepted"}
+  /rooms-api/content/manifest:
+    get:
+      operationId: getPartyManifest
+      tags: [content]
+      responses:
+        "200":
+          description: KV manifest or explicitly labelled bundled manifest
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ContentManifest"}
+  /rooms-api/content/packs/{id}:
+    get:
+      operationId: getRemotePack
+      tags: [content]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Validated and tier-checked pack
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /rooms-api/rooms:
+    post:
+      operationId: createPartyRoom
+      tags: [rooms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeatInput"
+      responses:
+        "200":
+          description: Room and host seat created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeatCredentials"
+  /rooms-api/rooms/{code}/join:
+    post:
+      operationId: joinPartyRoom
+      tags: [rooms]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeatInput"
+      responses:
+        "200":
+          description: Guest seat created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeatCredentials"
+  /rooms-api/rooms/{code}/snapshot:
+    get:
+      operationId: getPartyRoom
+      tags: [rooms]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      security: [{seatToken: []}]
+      responses:
+        "200":
+          description: Only this viewer's projection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartyRoomSnapshot"
+  /rooms-api/rooms/{code}/message:
+    post:
+      operationId: sendPartyMessage
+      tags: [rooms]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      security: [{seatToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartyMessage"
+      responses:
+        "200":
+          description: Server accepted the action
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: {type: boolean}
+  /rooms-api/library:
+    get:
+      operationId: getPartyLibrary
+      tags: [features]
+      responses:
+        "200":
+          description: Owned groups, packs and configuration
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyLibrary"}
+  /rooms-api/features/{action}:
+    post:
+      operationId: runPartyFeature
+      tags: [features]
+      parameters:
+        - {name: action, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PartyFeatureInput"}
+      responses:
+        "200":
+          description: Validated feature operation result
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyFeatureResult"}
+  /rooms-api/shared-packs/{token}:
+    get:
+      operationId: getSharedPartyPack
+      tags: [features]
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Plain text private pack
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyFeatureResult"}
+  /rooms-api/shared-packs/{token}/report:
+    post:
+      operationId: reportSharedPartyPack
+      tags: [features]
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Link hidden pending review
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RoomOk"}
+  /rooms-api/santa/{token}:
+    get:
+      operationId: getPrivateSanta
+      tags: [features]
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Only this recipient's assignment
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PartyFeatureResult"}
+components:
+  securitySchemes:
+    seatToken:
+      type: http
+      scheme: bearer
+  schemas:
+    PhoneAuthConfig:
+      type: object
+      required: [provider, smsEnabled, noticeVersion]
+      properties:
+        provider: {type: string, enum: [development, firebase, unavailable]}
+        smsEnabled: {type: boolean}
+        noticeVersion: {type: string}
+        apiKey: {type: string}
+        authDomain: {type: string}
+        projectId: {type: string}
+    PhoneOtpInput:
+      type: object
+      required: [phone, deviceId, adult, privacy, marketing, noticeVersion]
+      properties:
+        phone: {type: string}
+        deviceId: {type: string}
+        sessionId: {type: string}
+        recaptchaToken: {type: string}
+        adult: {type: boolean}
+        privacy: {type: boolean}
+        marketing: {type: boolean}
+        noticeVersion: {type: string}
+    PhoneOtpSession:
+      type: object
+      required: [sessionId, expiresAt, resendsRemaining, mock]
+      properties:
+        sessionId: {type: string}
+        expiresAt: {type: number}
+        resendsRemaining: {type: integer}
+        mock: {type: boolean}
+    PhoneVerifyInput:
+      type: object
+      required: [sessionId, code, deviceId, name, emoji]
+      properties:
+        sessionId: {type: string}
+        code: {type: string}
+        deviceId: {type: string}
+        name: {type: string, maxLength: 30}
+        emoji: {type: string, maxLength: 32}
+    PhoneLogin:
+      type: object
+      required: [token, uid, provider, expiresAt]
+      properties:
+        token: {type: string}
+        uid: {type: string}
+        provider: {type: string, enum: [development, firebase]}
+        expiresAt: {type: number}
+    PhoneHandoffInput:
+      type: object
+      required: [state, challenge]
+      properties:
+        state: {type: string}
+        challenge: {type: string}
+    PhoneHandoffCode:
+      type: object
+      required: [code, state]
+      properties:
+        code: {type: string}
+        state: {type: string}
+    PhoneExchangeInput:
+      type: object
+      required: [code, state, verifier]
+      properties:
+        code: {type: string}
+        state: {type: string}
+        verifier: {type: string}
+    GuestProfile:
+      type: object
+      required: [name, emoji, games, wins, points]
+      properties:
+        name: {type: string}
+        emoji: {type: string}
+        games: {type: integer}
+        wins: {type: integer}
+        points: {type: number}
+    OwnProfileSyncInput:
+      type: object
+      required: [personId,name,emoji,rounds]
+      properties:
+        personId: {type: string}
+        name: {type: string}
+        emoji: {type: string}
+        rounds:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [roundId,personId,gameId,points,win]
+            properties:
+              roundId: {type: string}
+              personId: {type: string}
+              nightId: {type: string}
+              gameId: {type: string}
+              points: {type: number}
+              win: {type: boolean}
+    ExtensionDocument:
+      type: object
+      additionalProperties: true
+    RoomOk:
+      type: object
+      required: [ok]
+      properties:
+        ok: {type: boolean}
+    PartyLibrary:
+      type: object
+      required: [groups, packs, mode, premium, limits, draws]
+      properties:
+        groups: {type: array, items: {$ref: "#/components/schemas/ExtensionDocument"}}
+        packs: {type: array, items: {$ref: "#/components/schemas/ExtensionDocument"}}
+        draws: {type: array, items: {$ref: "#/components/schemas/ExtensionDocument"}}
+        mode: {type: string}
+        premium: {type: boolean}
+        limits: {$ref: "#/components/schemas/ExtensionDocument"}
+    PartyFeatureInput:
+      type: object
+      required: [payload]
+      properties:
+        payload: {$ref: "#/components/schemas/ExtensionDocument"}
+    PartyFeatureResult:
+      type: object
+      required: [data, mode]
+      properties:
+        data: {$ref: "#/components/schemas/ExtensionDocument"}
+        mode: {type: string}
+    DevelopmentPurchaseInput:
+      type: object
+      required: [productId]
+      properties:
+        productId: {type: string, enum: [premium_lifetime]}
+    HostEntitlementInput:
+      type: object
+      required: [accountToken]
+      properties:
+        accountToken: {type: string}
+    ActionAccepted:
+      type: object
+      required: [ok]
+      properties:
+        ok: {type: boolean}
+    SavedPartyInput:
+      type: object
+      required: [id, name, data]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        data:
+          type: object
+          additionalProperties: true
+    PartyAccount:
+      type: object
+      required: [uid, mode, premium, parties, provider]
+      properties:
+        uid: {type: string}
+        mode: {type: string, enum: [neon, development-mock]}
+        provider: {type: string, enum: [firebase, development]}
+        premium: {type: boolean}
+        parties:
+          type: array
+          items: {$ref: "#/components/schemas/SavedPartyInput"}
+    ContentManifest:
+      type: object
+      required: [version, source, packs, features]
+      properties:
+        version: {type: integer}
+        source: {type: string, enum: [kv, bundled]}
+        packs:
+          type: array
+          items:
+            type: object
+            required: [id, gameId, lang, tier, version]
+            properties:
+              id: {type: string}
+              gameId: {type: string}
+              lang: {type: string}
+              level: {type: string, enum: [family, friends, spicy]}
+              tier: {type: string, enum: [free, premium]}
+              version: {type: integer}
+        features:
+          type: object
+          additionalProperties: true
+    SeatInput:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 30}
+        emoji: {type: string}
+        personId: {type: string}
+        deviceId: {type: string, maxLength: 100}
+        nightId: {type: string, maxLength: 100}
+        kidsMode: {type: boolean}
+        roster:
+          type: array
+          maxItems: 20
+          items: {$ref: "#/components/schemas/RoomPlayer"}
+    RoomRoster:
+      type: object
+      required: [players, occupied, locked, maxPlayers]
+      properties:
+        players:
+          type: array
+          items: {$ref: "#/components/schemas/RoomPlayer"}
+        occupied:
+          type: array
+          items: {type: string}
+        kidsMode: {type: boolean}
+        locked: {type: boolean}
+        maxPlayers: {type: integer}
+    SeatCredentials:
+      type: object
+      required: [code, token, seatId]
+      properties:
+        code: {type: string}
+        token: {type: string}
+        seatId: {type: string}
+    RoomPlayer:
+      type: object
+      required: [id, name, emoji, color]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        emoji: {type: string}
+        color: {type: string}
+        personId: {type: string}
+    RoomLedgerRow:
+      type: object
+      required: [roundId, gameId, scores]
+      properties:
+        roundId: {type: string}
+        gameId: {type: string}
+        nightId: {type: string}
+        at: {type: number}
+        outcome: {$ref: "#/components/schemas/NormalizedOutcome"}
+        rawMatches:
+          type: array
+          items:
+            type: object
+            required: [roundId,scores,winner]
+            properties:
+              roundId: {type: string}
+              scores: {type: object, additionalProperties: {type: number}}
+              winner: {type: string, nullable: true}
+        scores:
+          type: object
+          additionalProperties: {type: number}
+        stats:
+          type: array
+          items: {$ref: "#/components/schemas/PartyStatEvent"}
+        players:
+          type: array
+          items: {$ref: "#/components/schemas/RoomPlayer"}
+    PartyStatEvent:
+      type: object
+      required: [id, roundId, gameId, playerId, type, value]
+      properties:
+        id: {type: string}
+        roundId: {type: string}
+        gameId: {type: string}
+        playerId: {type: string}
+        type: {type: string, enum: [win, votes_received, fastest_answer, successful_bluff, correct_answer, score, performance_score]}
+        value: {type: number}
+    NormalizedOutcome:
+      type: object
+      required: [version, basis, placements]
+      properties:
+        version: {type: integer, enum: [1]}
+        basis: {type: string, enum: [individual, team, tournament, participation, legacy-evidence, legacy-participation]}
+        placements:
+          type: array
+          items: {$ref: "#/components/schemas/OutcomePlacement"}
+    OutcomePlacement:
+      type: object
+      required: [playerId, points, win]
+      properties:
+        playerId: {type: string}
+        rank: {type: integer, minimum: 1}
+        points: {type: number}
+        win: {type: boolean}
+    PartyRoomSnapshot:
+      type: object
+      required: [code, you, hostId, players, connected, premium, game, ledger, buzzer, lateJoin]
+      properties:
+        revision: {type: integer, minimum: 0}
+        code: {type: string}
+        you: {type: string}
+        hostId: {type: string}
+        players:
+          type: array
+          items: {$ref: "#/components/schemas/RoomPlayer"}
+        connected:
+          type: array
+          items: {type: string}
+        premium: {type: boolean}
+        game:
+          type: [object, "null"]
+          additionalProperties: true
+        ledger:
+          type: array
+          items: {$ref: "#/components/schemas/RoomLedgerRow"}
+        buzzer: {type: [string, "null"]}
+        lateJoin: {type: boolean}
+        profileSyncPending: {type: boolean}
+        tournament:
+          type: object
+          additionalProperties: {}
+        nightId: {type: [string, "null"]}
+        nightEnded: {type: boolean}
+        locked: {type: boolean}
+        kidsMode: {type: boolean}
+    PartyMessage:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string, enum: [start, action, buzz, resetBuzzer, handover, end, removePlayer, lock, endNight, linkProfile]}
+        accountToken: {type: string}
+        locked: {type: boolean}
+        config:
+          type: object
+          additionalProperties: true
+        action:
+          type: object
+          additionalProperties: true
+        targetId: {type: string}
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

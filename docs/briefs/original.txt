@@ -1,0 +1,125 @@
+# Build brief: Party Night (working name)
+
+Build a party-games app for get-togethers in India. One host phone runs the app. Friends either pass that phone around, or join from their own phones by scanning a QR code. Read this whole brief first. Then build Milestone 1 only and stop. I will tell you when to continue.
+
+## 1. Product summary
+- Party hub: the host adds players once (name, emoji, colour). Every game, timer and scoreboard reuses that list.
+- Tonight's Leaderboard: points from every game add up in one running scoreboard for the evening.
+- 25 games built on 6 shared engines, plus a toolkit of party tools.
+- Two play modes. Pass-and-play: one phone, fully offline. Room mode: the host creates a room and guests join in their phone browser by QR code or a 4-letter code. Guests never install anything.
+- Three languages: English, Hindi (Devanagari script) and Hinglish (Hindi written in Latin letters).
+- Free to play, no ads. One lifetime purchase unlocks all premium content, current and future.
+- No real money anywhere in the app.
+
+## 2. Project structure
+One TypeScript monorepo:
+- apps/mobile: the host app. Expo (React Native) with expo-router.
+- apps/guest-web: the page guests open after scanning the QR code. React and Vite, phone-first, first load under 150 KB of gzipped JavaScript.
+- apps/server: a Cloudflare Worker (Hono router) with one Durable Object per live room, using WebSocket hibernation.
+- packages/engine: pure TypeScript game logic shared by all three apps. No React, no network calls, no timers, no Math.random (use a seeded random generator passed in).
+- packages/content: the content pack schema, a validator and the starter packs.
+- packages/tokens: design tokens shared by the mobile app and the guest page.
+If this project cannot hold a mobile app, a web app and a Worker together, stop and show me your proposed structure before writing code.
+
+## 3. Ground rules
+- Everything in apps/mobile must run in Expo Go. Use only Expo SDK modules and pure JavaScript libraries. Do not install anything that needs a custom native build (native Firebase, Rive, MMKV and similar). Where the final app needs one, write an interface and a working mock, and record the real implementation as a task in HANDOFF.md.
+- The backend is Cloudflare. Do not use this workspace's built-in server, database, auth or object storage for app features. Run the Worker here with wrangler dev (local Durable Objects, R2 and KV) and deploy it with wrangler deploy using the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets. If wrangler dev cannot run in this workspace, tell me. In that case only, add a thin Node WebSocket adapter around the same room class for previews, and keep the Durable Object as the production code.
+- Read every key from Secrets. If a secret is missing, fall back to the mock, keep the app working and tell me which secret to add.
+- TypeScript strict mode. Vitest unit tests for every game engine.
+- Use only the game names in this brief. Never use trademarked game names, song lyrics, copyrighted music or existing characters.
+- Poker, Teen Patti and Tambola are for-fun trackers. Points only: no currency symbols, no deposits, no payouts, no chips for sale, no payment links.
+- If something is not covered here, choose the simplest option and list it under 'Decisions I made' in your milestone summary.
+
+## 4. Game engine contract
+Every game is a module in packages/engine that exports:
+- meta: id, family, minimum and maximum players, supported modes (pass, room or both)
+- createState(config, players, rng)
+- reduce(state, action, ctx): returns the next state and rejects illegal actions
+- viewFor(state, viewer): the slice one viewer may see. A viewer is a player id, 'host' or 'table' (a shared screen). Secrets such as roles, words, tickets and unrevealed votes never appear in another viewer's slice.
+- result(state): null while playing, then the final points for Tonight's Leaderboard
+Pass-and-play runs the engine on the phone. Room mode runs the same engine inside the Durable Object: clients send actions, the server validates and reduces, and each socket receives only its own viewFor slice. In rooms, timers are deadlines stored as server timestamps. Every engine has tests, including one proving that viewFor leaks no secrets.
+Every game follows the same flow: choose players (default: everyone), choose a pack and options, play, results screen, points added to the leaderboard, then 'Play again' or 'Back to hub'.
+
+## 5. The 25 games
+Family A, secret roles:
+1. Imposter (pass and room, 3 to 15 players). Everyone sees the secret word except the imposter. Options: number of imposters, category, a hint for the imposter, discussion timer. Clue round, vote, dramatic reveal. A caught imposter can still win by guessing the word.
+2. Jasoos (pass and room, 3 to 12). Everyone sees the location and their role there, except the spy. Timed questions, accusation vote, and the spy can guess the location at any time.
+3. Mafia (room, pass also works, 6 to 20). Role builder with suggested counts: Mafia, Doctor, Detective, Villager, Jester. Automatic narrator voice for night and day on the host phone. In room mode, night actions happen privately on each phone, and villagers get a decoy tap so nobody can tell roles from behaviour. Day discussion timer and vote.
+4. Raja Mantri Chor Sipahi (pass and room, exactly 4). Shuffle four chits. The Mantri guesses the Chor. Classic points: Raja 1000, Mantri 800, Sipahi 500, Chor 0, and the Mantri's points go to the Chor on a wrong guess. Several rounds, running total.
+5. Wink Murder (pass and room, 6 or more). The app secretly assigns one killer and an optional detective. Players mark themselves out when winked at. Anyone can accuse. Tracks who is out and ends the round.
+
+Family B, act and guess (team timer and a card deck):
+6. Dumb Charades (pass, teams). Film and show titles. The actor sees the card. Buttons: got it, pass. Round timer and team scores.
+7. Sar Pe Phone (pass, 2 or more). Hold the phone on your forehead in landscape. Tilt down for correct, tilt up for pass, using expo-sensors. Countdown, then a results list.
+8. Mat Bolna! (pass, teams). Describe the word without saying the 5 banned words. The other team gets a big buzzer button.
+9. Emoji Decode (pass, teams). Guess the film or phrase from emojis.
+10. Antakshari (pass, teams). The app gives the starting letter or a theme, runs the turn timer and keeps score. No lyrics and no audio.
+11. Dhamaka (pass, 3 or more). A category appears. Say a word and pass the phone. A hidden random fuse ticks faster and faster. Whoever holds the phone at the bang loses a life.
+
+Family C, talk and vote:
+12. Truth or Dare (pass and room). A spinner picks the player.
+13. Never Have I Ever (pass and room). Room mode shows who tapped 'I have'.
+14. Most Likely To (room). Anonymous votes, animated reveal.
+15. Would You Rather (room). Live split of the room.
+16. Two Truths & a Lie (room). Each player writes three statements. The others vote on the lie.
+17. Hot Seat (pass, 3 or more). Rapid-fire questions for one player against the clock.
+
+Family D, quiz and creative:
+18. Quiz Night (room). Four options per question. Faster correct answers score more. Categories: Bollywood, cricket, general knowledge, food, India.
+19. Name Place Animal Thing (room). Random letter, everyone types four answers against a timer. Unique answer 10 points, shared answer 5, and the group can veto an answer by majority.
+20. Draw & Guess (room). One player draws on their phone canvas, the others type guesses. Strokes are streamed live and never stored.
+
+Family E, table trackers (played with real cards and tickets, the app deals nothing):
+21. Tambola (room). The caller draws 1 to 90 with a voice and shows the board. Each guest gets a valid ticket: 3 rows by 9 columns, 15 numbers, 5 per row, column ranges 1-9, 10-19 up to 80-90, ascending down each column. Players tap to mark. Claims for Early Five, each line, Four Corners and Full House are checked by the server.
+22. Poker tracker (pass and room). Chip counts as points, buy-ins and rebuys in points, a blinds timer with editable levels, a pot and side-pot helper, and an end-of-night net points table.
+23. Teen Patti tracker (pass and room). The same engine with boot amount, blind and seen (chaal) betting, and show.
+
+Family F, music and movement:
+24. Passing the Parcel (pass). Plays music, stops at a random moment and shows a forfeit card.
+25. Musical Chairs / Freeze (pass). Random stops. The host taps who is out.
+
+Party toolkit (tools, not games): several named timers running at once (full-screen, colour shift and pulse in the last 10 seconds); stopwatch with laps; turn clock for any number of players; finger picker (everyone touches the screen, one finger is chosen); team splitter; dice; coin flip; spinner wheel; quiz buzzer (in room mode the first tap wins); a general scorekeeper for any other game.
+
+## 6. Content
+- Pack format: JSON, one file per game, pack and language, with id, gameId, lang (en, hi or hinglish), tier (free or premium), level (family, friends or spicy), version and items.
+- Write each language natively. Hinglish should read the way friends in Indian cities text each other. Do not machine-translate one language into another.
+- Starter packs ship inside the app so it works offline. Write at least 25 items per language for each word or prompt game and 40 quiz questions per language. Use Indian context: Bollywood film titles (titles only), cricket, food, festivals, places and everyday life.
+- Build the spicy level and its 18+ confirmation gate, and leave the spicy packs empty. I will supply that content.
+- Remote packs: the app reads a manifest from KV, downloads pack files from R2, caches them and checks each pack's tier against the premium flag.
+- App language and content language are separate settings. Content language can be changed per game.
+- Voice: use expo-speech text-to-speech for the Tambola caller and the Mafia narrator, behind a VoiceProvider interface so recorded clips can replace it later. For music games, use short royalty-free or generated placeholder loops and list the final audio needed in HANDOFF.md.
+
+## 7. Look and feel: 'Night Out'
+Dark by default, because the app is used at night in dim rooms. It should feel like a premium console game menu, never like a utility app.
+- Base colours: background #0B0B14, raised surface #151524, text #F5F5FA, glass cards (blur with a 1px light border), primary gradient from violet #7C3AED through pink #EC4899 to amber #F59E0B.
+- Type: Baloo 2 for display and Mukta for body. Both cover Latin and Devanagari. Body text at least 17pt. Reveal words, timers and scores are huge and readable from across a table.
+- Each game family gets its own world on top of the base. Mafia: noir, near-black with deep red #B91C1C, film grain, typewriter headings. Imposter: neon cyan and magenta with chunky shapes. Poker and Teen Patti: felt green #0F5132 with gold #D4AF37 and chip textures. Other games use the hub style with one accent colour each.
+- Motion: Reanimated springs throughout. Card flips for reveals, a smooth expand from game tile to game screen, confetti on wins, a pulsing countdown. Animate only transform and opacity so it holds 60 fps on low-end Android phones.
+- Feedback: haptics on every reveal, vote and timer end. Short interface sounds with a mute switch.
+- Ease of use: three taps from opening the app to playing. One primary button per screen. 'Pass the phone to Riya' handoff screens with press-and-hold to reveal, hidden again on release. A 30-second illustrated how-to-play for every game. Table mode (landscape, readable from both sides) for timers and scoreboards. Keep the screen awake during play.
+
+## 8. Rooms, accounts and premium
+- Creating a room returns a 4-letter code (no look-alike letters) and a join link. The app shows a QR code for it.
+- Guests open the link, type a name, pick an emoji and get a seat token saved on their device. Reopening the link restores their seat.
+- The host phone is the remote control and can also be propped up as the shared table screen.
+- Room state lives in the Durable Object. Up to 20 players. Rooms expire after 12 idle hours. Handle disconnects, late joiners, duplicate names and host handover.
+- Accounts are optional and never required to play. Target: Firebase Authentication with phone OTP, Google and Apple. In this workspace, use a DevAuth mock behind an AuthProvider interface. The Worker verifies Firebase ID tokens and accepts dev tokens only when DEV_AUTH is true. Ask for login only on purchase, restore or 'save this party'.
+- Database: Neon Postgres through the DATABASE_URL secret, with Drizzle. Tables: users, identities, entitlements, purchase_events, saved_players, parties, party_games, custom_packs. Include an in-app 'Delete my account' that erases all of a user's data.
+- Premium: RevenueCat with one non-consumable product, premium_lifetime, granting the entitlement premium. It is a one-time purchase, not a subscription. Use this platform's RevenueCat integration and test mode. A RevenueCat webhook updates entitlements. Include 'Restore purchase'. When a premium host creates a room, everyone in that room gets premium content.
+- Settings in KV: which packs, themes and voices are free or premium, plus feature switches. Changing them must not need an app update.
+- Analytics behind an Analytics interface, logging to the console for now: game_started, game_finished, room_created, guest_joined, paywall_viewed, purchase_completed.
+
+## 9. Milestones: build one, then stop
+After each milestone, stop and tell me: what works, what is mocked, decisions you made, which secrets you need from me, and how to test it on my phone.
+
+Milestone 1, foundation and one complete game: monorepo; design tokens and core components (buttons, glass cards, player chips, countdown ring, reveal card, handoff screen); three languages with a language switcher; party hub with players saved on the device; Tonight's Leaderboard; a game library showing all 25 tiles, with unbuilt games marked 'Soon'; the whole party toolkit; the engine contract; Imposter working end to end in pass-and-play with starter packs in all three languages. Done when I can open the app in Expo Go, add four players, play a full round of Imposter and run a timer without opening settings.
+
+Milestone 2, pass-and-play games: Jasoos, Raja Mantri Chor Sipahi, Wink Murder, Dumb Charades, Sar Pe Phone, Mat Bolna!, Emoji Decode, Antakshari, Dhamaka, Truth or Dare, Never Have I Ever and Hot Seat, each with starter packs.
+
+Milestone 3, room mode: the Worker, Durable Object rooms, the guest page, QR join and seat restore. Room mode for Imposter, Jasoos, Raja Mantri Chor Sipahi, Wink Murder, Truth or Dare and Never Have I Ever. Then Most Likely To, Would You Rather, Two Truths & a Lie, Quiz Night, Name Place Animal Thing, Draw & Guess, Mafia, Tambola and the room buzzer.
+
+Milestone 4, trackers, music, accounts and premium: Poker and Teen Patti trackers, Passing the Parcel, Musical Chairs / Freeze; accounts, database, paywall and restore, remote packs, KV settings, premium for a premium host's room.
+
+Milestone 5, polish and handoff: performance pass for low-end Android; accessibility (font scaling, contrast, screen-reader labels); empty, error and offline states; first-run onboarding; privacy screen; and a complete HANDOFF.md covering native build steps, Firebase native login, store products, Play Store and App Store checklists and the final audio list.
+
+Start now with Milestone 1.

@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Party Night",
+    "slug": "party-night",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/party-icon.png",
+    "scheme": "party-night",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/party-icon.png",
+        "backgroundColor": "#0B0B14"
+      }
+    },
+    "web": {
+      "favicon": "./assets/images/party-icon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "backgroundColor": "#0B0B14",
+    "splash": {
+      "image": "./assets/images/party-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0B14"
+    }
+  }
+}

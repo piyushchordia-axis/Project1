@@ -1,0 +1,8 @@
+- [Service connection boundaries](service-connection-boundaries.md) — Continue local play with labelled development mocks when connections are declined; do not silently activate providers.
+- [Connected room verification](connected-room-verification.md) — Host-transfer and shared-premium checks require actively connected guests, not just HTTP-created seats.
+- [Public identifiers and randomness](public-randomness.md) — Never expose RNG seeds or semantic secret-option IDs; moderation outcomes must not identify the truth.
+- [Owned-data lifecycle](owned-data-lifecycle.md) — Device cancellation cannot stop a delayed external upsert from recreating deleted data; deletion needs an authoritative fence.
+- [Regional loading](regional-loading.md) — Lazy guest dictionaries need reactive cache invalidation; native translations stay bundled and offline.
+- [Internal route boundaries](internal-route-boundaries.md) — Shared Durable Object classes need explicit public route allowlists; client headers are never internal authority.
+- [Private capability recovery](private-capability-recovery.md) — Sharing can fail after a claim; organizer links need idempotent recovery without weakening room-seat privacy.
+- [Monotonic night archival](monotonic-night-archival.md) — Close linked room nights authoritatively before local archival; delayed snapshots must never reactivate an ended night.

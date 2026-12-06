@@ -1,0 +1,30 @@
+{
+  "id":"imposter-friends-en","gameId":"imposter","lang":"en","tier":"free","level":"friends","version":1,
+  "items":[
+    {"id":"en-r01","word":"Group Chat","hint":"Everyone reads, nobody replies","category":"Everyday"},
+    {"id":"en-r02","word":"Road Trip","hint":"The playlist debate starts early","category":"Everyday"},
+    {"id":"en-r03","word":"Wedding Dance","hint":"Rehearsal looked better than this","category":"Everyday"},
+    {"id":"en-r04","word":"College Canteen","hint":"A budget meal and hours of gossip","category":"Everyday"},
+    {"id":"en-r05","word":"Midnight Maggi","hint":"A late-night kitchen emergency","category":"Food"},
+    {"id":"en-r06","word":"Chai Break","hint":"Work can wait five minutes","category":"Everyday"},
+    {"id":"en-r07","word":"Goa Plan","hint":"The group has been planning for years","category":"Places"},
+    {"id":"en-r08","word":"Rain Check","hint":"A plan gets postponed again","category":"Everyday"},
+    {"id":"en-r09","word":"Selfie","hint":"One more, someone blinked","category":"Everyday"},
+    {"id":"en-r10","word":"House Party","hint":"The neighbours know your playlist","category":"Everyday"},
+    {"id":"en-r11","word":"3 Idiots","hint":"A film title about friendship and college","category":"Films"},
+    {"id":"en-r12","word":"Lagaan","hint":"A film title with a sporting challenge","category":"Films"},
+    {"id":"en-r13","word":"Queen","hint":"A film title with a solo journey","category":"Films"},
+    {"id":"en-r14","word":"Dangal","hint":"A film title with a family of athletes","category":"Films"},
+    {"id":"en-r15","word":"Swades","hint":"A film title about coming home","category":"Films"},
+    {"id":"en-r16","word":"Lunchbox","hint":"A meal with an unexpected destination","category":"Everyday"},
+    {"id":"en-r17","word":"Super Over","hint":"The match needs one more contest","category":"Cricket"},
+    {"id":"en-r18","word":"Hat Trick","hint":"Three deliveries worth remembering","category":"Cricket"},
+    {"id":"en-r19","word":"Net Practice","hint":"Before the match comes the hard work","category":"Cricket"},
+    {"id":"en-r20","word":"Duck","hint":"A short visit to the crease","category":"Cricket"},
+    {"id":"en-r21","word":"Ladakh","hint":"Long roads and high passes","category":"Places"},
+    {"id":"en-r22","word":"Udaipur","hint":"A weekend around lakes and palaces","category":"Places"},
+    {"id":"en-r23","word":"Pondicherry","hint":"A coastal town for a slow weekend","category":"Places"},
+    {"id":"en-r24","word":"Filter Coffee","hint":"A strong start to a long conversation","category":"Food"},
+    {"id":"en-r25","word":"Cheese Burst Pizza","hint":"Dinner needs extra napkins","category":"Food"}
+  ]
+}
